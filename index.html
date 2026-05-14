@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NestEgg — Behavioral Finance, Reimagined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --ink: #1A1208;
+    --gold: #C8973A;
+    --gold-light: #E8C06A;
+    --sage: #4A6741;
+    --rust: #B85C38;
+    --warm-gray: #8C8070;
+    --card-bg: #FFFDF8;
+    --border: rgba(26,18,8,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: rgba(245,240,232,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--warm-gray);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-cta {
+    background: var(--ink);
+    color: var(--cream) !important;
+    padding: 0.6rem 1.4rem;
+    border-radius: 2px;
+  }
+
+  .nav-cta:hover { background: var(--gold); color: var(--ink) !important; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 4rem 4rem;
+    gap: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-circle {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,151,58,0.15) 0%, transparent 70%);
+    right: -100px; top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(200,151,58,0.15);
+    border: 1px solid rgba(200,151,58,0.4);
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s ease forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5vw, 5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.35s ease forwards;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: var(--warm-gray);
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.5s ease forwards;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.65s ease forwards;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0.9rem 2rem;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover { background: var(--gold); color: var(--ink); transform: translateY(-2px); }
+
+  .btn-secondary {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: gap 0.2s;
+  }
+
+  .btn-secondary:hover { gap: 0.8rem; }
+
+  /* ─── HERO VISUAL ─── */
+  .hero-visual {
+    opacity: 0;
+    animation: fadeIn 1s 0.8s ease forwards;
+  }
+
+  .dashboard-preview {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 24px 64px rgba(26,18,8,0.12), 0 4px 16px rgba(26,18,8,0.06);
+    position: relative;
+  }
+
+  .dashboard-preview::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(200,151,58,0.3), transparent 50%);
+    z-index: -1;
+  }
+
+  .dp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dp-title { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1rem; }
+
+  .dp-badge {
+    background: rgba(74,103,65,0.12);
+    color: var(--sage);
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .bias-bar { margin-bottom: 0.75rem; }
+
+  .bias-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    margin-bottom: 0.3rem;
+    color: var(--warm-gray);
+  }
+
+  .bias-label strong { color: var(--ink); }
+
+  .bias-track {
+    height: 6px;
+    background: rgba(26,18,8,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bias-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.5s ease;
+  }
+
+  .bias-fill.high { background: var(--rust); width: 0; }
+  .bias-fill.med  { background: var(--gold); width: 0; }
+  .bias-fill.low  { background: var(--sage); width: 0; }
+
+  .dp-insight {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: rgba(200,151,58,0.08);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .dp-insight span { font-weight: 600; color: var(--gold); }
+
+  /* ─── STATS STRIP ─── */
+  .stats-strip {
+    padding: 3rem 4rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+
+  .stat { text-align: center; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 0.35rem;
+  }
+
+  .stat-num em { color: var(--gold); font-style: normal; }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--warm-gray);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ─── HOW IT WORKS ─── */
+  .section {
+    padding: 6rem 4rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    color: var(--warm-gray);
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 3rem;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  .step {
+    padding: 2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .step:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(26,18,8,0.1);
+  }
+
+  .step::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .step:hover::after { transform: scaleX(1); }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(200,151,58,0.2);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .step h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+
+  .step p { font-size: 0.88rem; color: var(--warm-gray); line-height: 1.65; }
+
+  /* ─── BIASES SECTION ─── */
+  .biases-section {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 6rem 4rem;
+  }
+
+  .biases-section .section-title { color: var(--cream); }
+  .biases-section .section-tag { color: var(--gold-light); }
+  .biases-section .section-sub { color: rgba(245,240,232,0.6); max-width: 560px; }
+
+  .bias-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .bias-card {
+    padding: 1.5rem;
+    border: 1px solid rgba(245,240,232,0.1);
+    border-radius: 8px;
+    background: rgba(245,240,232,0.04);
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .bias-card:hover {
+    background: rgba(200,151,58,0.1);
+    border-color: rgba(200,151,58,0.3);
+  }
+
+  .bias-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .bias-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--gold-light);
+  }
+
+  .bias-card p {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: rgba(245,240,232,0.55);
+  }
+
+  /* ─── DEMO SECTION ─── */
+  .demo-section {
+    padding: 6rem 4rem;
+    background: var(--cream);
+  }
+
+  .demo-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .demo-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(26,18,8,0.1);
+  }
+
+  .demo-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: rgba(26,18,8,0.02);
+  }
+
+  .demo-tab {
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--warm-gray);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .demo-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--gold);
+  }
+
+  .demo-tab:hover { color: var(--ink); }
+
+  .demo-panel { display: none; padding: 2rem; }
+  .demo-panel.active { display: block; }
+
+  /* Spending Input Panel */
+  .spending-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 0.4rem;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--gold);
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  .analyze-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 1.5rem;
+  }
+
+  .analyze-btn:hover { background: var(--gold); color: var(--ink); }
+
+  .analysis-result {
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .analysis-result.show { display: block; }
+
+  .bias-detected {
+    padding: 1.25rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+  }
+
+  .bias-detected.high-risk {
+    background: rgba(184,92,56,0.08);
+    border-color: var(--rust);
+  }
+
+  .bias-detected.medium-risk {
+    background: rgba(200,151,58,0.08);
+    border-color: var(--gold);
+  }
+
+  .bias-detected.low-risk {
+    background: rgba(74,103,65,0.08);
+    border-color: var(--sage);
+  }
+
+  .bias-detected h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+
+  .bias-detected p { font-size: 0.83rem; color: var(--warm-gray); line-height: 1.55; }
+
+  .risk-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    margin-bottom: 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .risk-tag.high { background: var(--rust); color: white; }
+  .risk-tag.med  { background: var(--gold); color: var(--ink); }
+  .risk-tag.low  { background: var(--sage); color: white; }
+
+  /* Score Gauge */
+  .score-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .score-inputs { }
+
+  .score-inputs h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .score-slider-group {
+    margin-bottom: 1rem;
+  }
+
+  .score-slider-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 0.4rem;
+  }
+
+  .score-slider-group label span {
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .slider {
+    width: 100%;
+    appearance: none;
+    height: 4px;
+    background: rgba(26,18,8,0.12);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    background: var(--gold);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .slider::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+  .score-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+
+  .score-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 0.5rem;
+  }
+
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+    transition: color 0.3s;
+  }
+
+  .score-grade {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .score-desc {
+    font-size: 0.78rem;
+    text-align: center;
+    color: var(--warm-gray);
+    line-height: 1.5;
+  }
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials {
+    padding: 6rem 4rem;
+    background: rgba(26,18,8,0.03);
+    border-top: 1px solid var(--border);
+  }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .testi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.75rem;
+  }
+
+  .testi-stars {
+    color: var(--gold);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  .testi-quote {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+    font-style: italic;
+  }
+
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .testi-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .testi-name { font-weight: 600; font-size: 0.85rem; }
+  .testi-role { font-size: 0.75rem; color: var(--warm-gray); }
+
+  /* ─── PRICING ─── */
+  .pricing {
+    padding: 6rem 4rem;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pricing-card {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    position: relative;
+  }
+
+  .pricing-card.featured {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+    transform: scale(1.03);
+  }
+
+  .pricing-card.featured .price-period { color: rgba(245,240,232,0.5); }
+  .pricing-card.featured .price-feature { color: rgba(245,240,232,0.7); border-color: rgba(245,240,232,0.1); }
+
+  .featured-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .price-tier {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .price-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .price-period { font-size: 0.8rem; color: var(--warm-gray); margin-bottom: 1.25rem; }
+
+  .price-features { list-style: none; margin-bottom: 1.5rem; }
+
+  .price-feature {
+    font-size: 0.85rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--warm-gray);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .price-feature::before { content: '✓'; color: var(--gold); font-weight: 700; }
+
+  .price-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0.8rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .price-btn.outline {
+    border: 1px solid var(--border);
+    color: var(--ink);
+    background: transparent;
+  }
+
+  .price-btn.outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .price-btn.solid {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .price-btn.solid:hover { background: var(--gold-light); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 4rem 4rem 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(245,240,232,0.1);
+  }
+
+  .footer-brand .nav-logo { font-size: 1.75rem; display: block; margin-bottom: 1rem; }
+  .footer-brand p { font-size: 0.85rem; line-height: 1.6; color: rgba(245,240,232,0.5); }
+
+  .footer-col h5 {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul { list-style: none; }
+
+  .footer-col li { margin-bottom: 0.6rem; }
+
+  .footer-col a {
+    font-size: 0.85rem;
+    color: rgba(245,240,232,0.6);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-col a:hover { color: var(--gold-light); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: rgba(245,240,232,0.3);
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes fillBar {
+    from { width: 0 !important; }
+  }
+
+  .bias-fill.animate { animation: none; }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Nest<span>Egg</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#biases">Biases</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#demo" class="nav-cta">Try Free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-content">
+    <div class="hero-tag">🧠 Behavioral Finance AI</div>
+    <h1>Your money reflects<br>your <em>biases</em>.<br>Let's fix that.</h1>
+    <p>NestEgg uses AI to detect cognitive and emotional biases in your spending and investing — in real time — and nudges you toward decisions your future self will thank you for.</p>
+    <div class="hero-buttons">
+      <a href="#demo" class="btn-primary">Try the Demo →</a>
+      <a href="#how" class="btn-secondary">See how it works <span>↓</span></a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="dashboard-preview">
+      <div class="dp-header">
+        <div class="dp-title">Bias Scan — This Month</div>
+        <div class="dp-badge">LIVE</div>
+      </div>
+      <div class="bias-bar">
+        <div class="bias-label"><strong>Loss Aversion</strong><span>High Risk</span></div>
+        <div class="bias-track"><div class="bias-fill high" id="bar1"></div></div>
+      </div>
+      <div class="bias-bar">
+        <div class="bias-label"><strong>Recency Bias</strong><span>Medium</span></div>
+        <div class="bias-track"><div class="bias-fill med" id="bar2"></div></div>
+      </div>
+      <div class="bias-bar">
+        <div class="bias-label"><strong>Anchoring Effect</strong><span>Medium</span></div>
+        <div class="bias-track"><div class="bias-fill med" id="bar3"></div></div>
+      </div>
+      <div class="bias-bar">
+        <div class="bias-label"><strong>Rational Thinking</strong><span>Low</span></div>
+        <div class="bias-track"><div class="bias-fill low" id="bar4"></div></div>
+      </div>
+      <div class="dp-insight">
+        <span>⚡ AI Insight:</span> You avoided selling your best-performing ETF 3× this month due to loss aversion. That cost you an estimated $340 in foregone gains.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat reveal">
+    <div class="stat-num">$2.4<em>T</em></div>
+    <div class="stat-label">lost annually to cognitive bias in investing</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">87<em>%</em></div>
+    <div class="stat-label">of investors exhibit at least 3 biases</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">+31<em>%</em></div>
+    <div class="stat-label">average portfolio improvement after 6 months</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">12</div>
+    <div class="stat-label">behavioral biases tracked in real time</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-tag">The Process</div>
+  <h2 class="section-title">From raw spending data<br>to behavioral clarity.</h2>
+  <p class="section-sub">NestEgg connects to your accounts, identifies patterns, maps them to known cognitive biases, and delivers personalized nudges — all without judgment.</p>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <h3>Connect Your Accounts</h3>
+      <p>Securely link your bank, brokerage, and credit card accounts via read-only Plaid integration. We see your patterns, never your passwords.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <h3>AI Maps Your Biases</h3>
+      <p>Our behavioral finance engine scans transaction history and trading activity, detecting 12 documented cognitive biases specific to your financial behavior.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <h3>Receive Personalized Nudges</h3>
+      <p>Before high-stakes decisions, NestEgg sends a friction alert with a plain-English explanation of which bias is at play and what the research says to do instead.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BIASES WE DETECT -->
+<section class="biases-section" id="biases">
+  <div class="section-tag">Behavioral Engine</div>
+  <h2 class="section-title">We catch the biases<br>textbooks warn about.</h2>
+  <p class="section-sub">Decades of behavioral economics research, encoded into an AI that works in the background while you live your life.</p>
+  <div class="bias-cards">
+    <div class="bias-card reveal">
+      <div class="bias-icon">⚖️</div>
+      <h4>Loss Aversion</h4>
+      <p>Holding losing assets too long and selling winners too early. Kahneman's most costly finding.</p>
+    </div>
+    <div class="bias-card reveal">
+      <div class="bias-icon">📰</div>
+      <h4>Recency Bias</h4>
+      <p>Overweighting recent market events when making forward-looking decisions.</p>
+    </div>
+    <div class="bias-card reveal">
+      <div class="bias-icon">⚓</div>
+      <h4>Anchoring Effect</h4>
+      <p>Fixating on the price you paid rather than a security's current fundamental value.</p>
+    </div>
+    <div class="bias-card reveal">
+      <div class="bias-icon">🦾</div>
+      <h4>Overconfidence</h4>
+      <p>Trading too frequently because you believe your stock-picking instincts are better than they are.</p>
+    </div>
+    <div class="bias-card reveal">
+      <div class="bias-icon">🐑</div>
+      <h4>Herd Mentality</h4>
+      <p>Buying or selling based on social sentiment rather than independent analysis.</p>
+    </div>
+    <div class="bias-card reveal">
+      <div class="bias-icon">🎁</div>
+      <h4>Present Bias</h4>
+      <p>Consistently choosing immediate gratification over long-term financial wellbeing.</p>
+    </div>
+    <div class="bias-card reveal">
+      <div class="bias-icon">🏠</div>
+      <h4>Status Quo Bias</h4>
+      <p>Leaving portfolio allocations unchanged even when market conditions clearly call for rebalancing.</p>
+    </div>
+    <div class="bias-card reveal">
+      <div class="bias-icon">🔮</div>
+      <h4>Hindsight Bias</h4>
+      <p>Believing past financial events were predictable, leading to overconfident future forecasts.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo-section" id="demo">
+  <div class="demo-container">
+    <div class="section-tag" style="text-align:center;display:block">Live Demo</div>
+    <h2 class="section-title" style="text-align:center">Try NestEgg<br>right now.</h2>
+    <p class="section-sub" style="text-align:center;max-width:500px;margin-left:auto;margin-right:auto">Enter a financial decision below and our AI will identify the biases at play. No account needed.</p>
+
+    <div class="demo-box">
+      <div class="demo-tabs">
+        <button class="demo-tab active" onclick="switchTab('bias-scanner')">🔍 Bias Scanner</button>
+        <button class="demo-tab" onclick="switchTab('bias-score')">📊 Bias Score</button>
+        <button class="demo-tab" onclick="switchTab('nudge-feed')">🔔 Nudge Feed</button>
+      </div>
+
+      <!-- TAB 1: BIAS SCANNER -->
+      <div class="demo-panel active" id="bias-scanner">
+        <p style="font-size:0.85rem;color:var(--warm-gray);margin-bottom:1.25rem;">Describe a financial decision you're considering or recently made:</p>
+        <div class="spending-form">
+          <div class="form-group">
+            <label>Decision Type</label>
+            <select id="decision-type">
+              <option>Sell an investment</option>
+              <option>Buy a stock/ETF</option>
+              <option>Large purchase</option>
+              <option>Avoid investing</option>
+              <option>Follow a trend</option>
+              <option>Skip rebalancing</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount ($)</label>
+            <input type="number" id="decision-amount" value="5000" min="0">
+          </div>
+          <div class="form-group full">
+            <label>What's driving this decision?</label>
+            <input type="text" id="decision-reason" placeholder='e.g. "The stock is down 20% and I don\'t want to lock in a loss"' value="The stock is down 20% and I don't want to lock in a loss">
+          </div>
+        </div>
+        <button class="analyze-btn" onclick="runBiasAnalysis()">Analyze for Cognitive Biases →</button>
+
+        <div class="analysis-result" id="analysis-result">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- TAB 2: BIAS SCORE -->
+      <div class="demo-panel" id="bias-score">
+        <div class="score-panel">
+          <div class="score-inputs">
+            <h3>Rate Your Recent Behavior</h3>
+            <div class="score-slider-group">
+              <label>Checked portfolio today <span id="v1">7</span>×</label>
+              <input type="range" class="slider" min="0" max="20" value="7" oninput="document.getElementById('v1').textContent=this.value;updateScore()">
+            </div>
+            <div class="score-slider-group">
+              <label>Trades this month <span id="v2">4</span></label>
+              <input type="range" class="slider" min="0" max="30" value="4" oninput="document.getElementById('v2').textContent=this.value;updateScore()">
+            </div>
+            <div class="score-slider-group">
+              <label>Overdue rebalancing (months) <span id="v3">8</span></label>
+              <input type="range" class="slider" min="0" max="24" value="8" oninput="document.getElementById('v3').textContent=this.value;updateScore()">
+            </div>
+            <div class="score-slider-group">
+              <label>Bought after news hype (times) <span id="v4">2</span></label>
+              <input type="range" class="slider" min="0" max="10" value="2" oninput="document.getElementById('v4').textContent=this.value;updateScore()">
+            </div>
+            <div class="score-slider-group">
+              <label>Sold during correction (times) <span id="v5">1</span></label>
+              <input type="range" class="slider" min="0" max="10" value="1" oninput="document.getElementById('v5').textContent=this.value;updateScore()">
+            </div>
+          </div>
+          <div class="score-display">
+            <div class="score-label">Your Rationality Score</div>
+            <div class="score-number" id="score-num" style="color:var(--gold)">62</div>
+            <div class="score-grade" id="score-grade" style="background:rgba(200,151,58,0.15);color:var(--gold)">Moderate Risk</div>
+            <div class="score-desc" id="score-desc">You show signs of anxiety-driven monitoring and some loss aversion. Focus on automating your investment decisions.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: NUDGE FEED -->
+      <div class="demo-panel" id="nudge-feed">
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="bias-detected high-risk">
+            <div class="risk-tag high">Loss Aversion · 2 hours ago</div>
+            <h4>⚠️ You're about to hold a loser too long</h4>
+            <p>You've checked NVDA 14 times today since it dropped 8%. Research shows that checking your portfolio daily reduces returns by an average of 1.3% annually. Consider a rule: only check weekly.</p>
+          </div>
+          <div class="bias-detected medium-risk">
+            <div class="risk-tag med">Herding · Yesterday</div>
+            <h4>📢 Reddit is not your financial advisor</h4>
+            <p>You visited r/WallStreetBets 3 times before viewing a stock. Retail-driven hype cycles have a 73% negative return 6 months after peak Reddit volume. We recommend ignoring this ticker for 30 days.</p>
+          </div>
+          <div class="bias-detected low-risk">
+            <div class="risk-tag low">Status Quo · 3 days ago</div>
+            <h4>✅ Great job rebalancing!</h4>
+            <p>You rebalanced your portfolio for the first time in 14 months. Portfolios rebalanced quarterly beat unmanaged portfolios by 0.7% annually on average. Try setting a calendar reminder for next quarter.</p>
+          </div>
+          <div class="bias-detected medium-risk">
+            <div class="risk-tag med">Present Bias · 1 week ago</div>
+            <h4>⏰ Your future self needs that $50</h4>
+            <p>You reduced your 401(k) contribution to cover a subscription upgrade. Delaying $50/month for 1 year at 7% compounded over 30 years costs you ~$5,700. We suggest restoring auto-contributions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-tag" style="text-align:center;display:block">Early Users</div>
+  <h2 class="section-title" style="text-align:center">People who stopped<br>arguing with their biases.</h2>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"I always knew I was bad at timing the market. NestEgg made me realize I was holding losers for emotional reasons. My portfolio is up 24% since I started listening to the nudges."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">MR</div>
+        <div>
+          <div class="testi-name">Marcus R.</div>
+          <div class="testi-role">Software Engineer, Austin TX</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"The 'Herding' alert literally stopped me from panic-buying meme coins twice. I'm not exaggerating when I say this app saved me $8,000 in 3 months."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">JL</div>
+        <div>
+          <div class="testi-name">Jamie L.</div>
+          <div class="testi-role">Marketing Manager, NYC</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-quote">"As a finance professor, I was skeptical. But the behavioral model is surprisingly accurate. I've started recommending NestEgg to my students as a real-world learning tool."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">DK</div>
+        <div>
+          <div class="testi-name">Dr. D. Kim</div>
+          <div class="testi-role">Finance Professor, Wharton</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-tag" style="text-align:center;display:block">Pricing</div>
+  <h2 class="section-title" style="text-align:center">Pay less than one<br>bad trade costs you.</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="price-tier">Starter</div>
+      <div class="price-amount">Free</div>
+      <div class="price-period">forever</div>
+      <ul class="price-features">
+        <li class="price-feature">3 bias scans per month</li>
+        <li class="price-feature">Rationality Score</li>
+        <li class="price-feature">Weekly nudge digest</li>
+        <li class="price-feature">2 account connections</li>
+      </ul>
+      <button class="price-btn outline">Get Started</button>
+    </div>
+    <div class="pricing-card featured reveal">
+      <div class="featured-badge">Most Popular</div>
+      <div class="price-tier" style="color:var(--gold-light)">Growth</div>
+      <div class="price-amount">$12</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li class="price-feature">Unlimited bias scans</li>
+        <li class="price-feature">Real-time nudges</li>
+        <li class="price-feature">All 12 bias detectors</li>
+        <li class="price-feature">Unlimited accounts</li>
+        <li class="price-feature">Monthly coaching report</li>
+      </ul>
+      <button class="price-btn solid">Start Free Trial</button>
+    </div>
+    <div class="pricing-card reveal">
+      <div class="price-tier">Advisor</div>
+      <div class="price-amount">$49</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li class="price-feature">Everything in Growth</li>
+        <li class="price-feature">Client portfolio dashboard</li>
+        <li class="price-feature">Behavioral audit reports</li>
+        <li class="price-feature">API access</li>
+        <li class="price-feature">White-label option</li>
+      </ul>
+      <button class="price-btn outline">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Nest<span>Egg</span></a>
+      <p>We believe the biggest obstacle to financial wellbeing isn't the market — it's the mind. NestEgg gives you a mirror.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Bias Library</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Security</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Disclosures</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 NestEgg Inc. — Not a registered investment advisor. For informational purposes only.</span>
+    <span style="color:rgba(245,240,232,0.2)">Nashville, TN</span>
+  </div>
+</footer>
+
+<script>
+  // ─── Animate hero bars on load ───
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('bar1').style.cssText = 'width:78%; transition: width 1.6s ease;';
+      document.getElementById('bar2').style.cssText = 'width:52%; transition: width 1.6s 0.2s ease;';
+      document.getElementById('bar3').style.cssText = 'width:45%; transition: width 1.6s 0.4s ease;';
+      document.getElementById('bar4').style.cssText = 'width:28%; transition: width 1.6s 0.6s ease;';
+    }, 800);
+  });
+
+  // ─── Scroll reveal ───
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  // ─── Tab switching ───
+  function switchTab(id) {
+    document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ─── Bias Scanner ───
+  const biasRules = [
+    {
+      triggers: ['down', 'loss', 'lock in', 'negative', 'red', 'drop', 'fell', 'lost'],
+      bias: 'Loss Aversion',
+      risk: 'high',
+      riskLabel: 'HIGH RISK',
+      riskClass: 'high-risk',
+      icon: '⚖️',
+      explanation: 'You\'re describing a classic loss aversion pattern — avoiding selling to prevent "locking in" a loss. But a loss already exists on paper. Research by Thaler & Shefrin shows investors hold losers 50% longer than winners, destroying returns.',
+      nudge: 'Ask yourself: "If I didn\'t own this already, would I buy it at today\'s price?" If the answer is no, the research says sell.'
+    },
+    {
+      triggers: ['sell', 'take profit', 'cash out', 'gain', 'up', 'winner', 'profit'],
+      bias: 'Disposition Effect',
+      risk: 'med',
+      riskLabel: 'MEDIUM RISK',
+      riskClass: 'medium-risk',
+      icon: '📈',
+      explanation: 'Selling a winning position often reflects the disposition effect — a cousin of loss aversion. Investors sell winners prematurely to "lock in gains" while the underlying fundamentals still support holding.',
+      nudge: 'Check: has the thesis changed, or are you just uncomfortable with unrealized gains? If the thesis is intact, a trailing stop-loss protects profits without emotional timing.'
+    },
+    {
+      triggers: ['reddit', 'twitter', 'tiktok', 'everyone', 'trending', 'viral', 'hype', 'popular', 'heard', 'friend'],
+      bias: 'Herd Mentality',
+      risk: 'high',
+      riskLabel: 'HIGH RISK',
+      riskClass: 'high-risk',
+      icon: '🐑',
+      explanation: 'Your reasoning is anchored in social signals rather than independent analysis. Studies show retail traders who act on social media sentiment underperform the market by 3.8% annually on average.',
+      nudge: 'Before acting, write down three fundamental reasons for this trade that have nothing to do with what others are doing. If you can\'t, wait 48 hours.'
+    },
+    {
+      triggers: ['recently', 'last week', 'just crashed', 'just rallied', 'lately', 'past month', 'news'],
+      bias: 'Recency Bias',
+      risk: 'med',
+      riskLabel: 'MEDIUM RISK',
+      riskClass: 'medium-risk',
+      icon: '📰',
+      explanation: 'Your decision appears weighted by recent events. Recency bias causes investors to extrapolate short-term trends infinitely into the future — both in bull and bear markets.',
+      nudge: 'Zoom out. Look at a 5-year chart. Would your reasoning still hold if last month\'s data didn\'t exist?'
+    },
+    {
+      triggers: ['buy', 'get in', 'invest', 'opportunity', 'low price', 'cheap', 'undervalued', 'bottom'],
+      bias: 'Overconfidence Bias',
+      risk: 'med',
+      riskLabel: 'MEDIUM RISK',
+      riskClass: 'medium-risk',
+      icon: '🦾',
+      explanation: 'Framing this as a clear opportunity may reflect overconfidence. Over 80% of active investors believe they are above-average at timing the market, but fewer than 5% consistently outperform passive index funds.',
+      nudge: 'Consider: what would have to be true for this trade to fail? If you can\'t name three credible reasons, that\'s a warning sign.'
+    }
+  ];
+
+  function runBiasAnalysis() {
+    const type = document.getElementById('decision-type').value.toLowerCase();
+    const reason = document.getElementById('decision-reason').value.toLowerCase();
+    const amount = parseFloat(document.getElementById('decision-amount').value) || 0;
+    const combined = type + ' ' + reason;
+
+    let matched = biasRules.filter(rule => rule.triggers.some(t => combined.includes(t)));
+    if (matched.length === 0) matched = [biasRules[4]]; // default
+
+    const resultEl = document.getElementById('analysis-result');
+    resultEl.innerHTML = `
+      <div style="font-size:0.8rem;color:var(--warm-gray);margin-bottom:1rem;font-family:'DM Mono',monospace;">
+        Analysis complete · ${matched.length} bias pattern${matched.length > 1 ? 's' : ''} detected · Amount at risk: $${amount.toLocaleString()}
+      </div>
+      ${matched.map(m => `
+        <div class="bias-detected ${m.riskClass}">
+          <div class="risk-tag ${m.risk}">${m.riskLabel} · ${m.bias}</div>
+          <h4>${m.icon} ${m.bias} Detected</h4>
+          <p>${m.explanation}</p>
+          <p style="margin-top:0.6rem;font-size:0.8rem;border-top:1px solid rgba(0,0,0,0.07);padding-top:0.6rem;"><strong>NestEgg Nudge:</strong> ${m.nudge}</p>
+        </div>
+      `).join('')}
+      ${amount > 0 ? `
+      <div style="padding:1rem;background:rgba(74,103,65,0.07);border:1px solid rgba(74,103,65,0.2);border-radius:6px;font-size:0.82rem;color:var(--sage);">
+        <strong>💡 Cost of bias at $${amount.toLocaleString()}:</strong> Based on historical data, acting on ${matched[0].bias.toLowerCase()} on a $${amount.toLocaleString()} position costs investors an average of <strong>$${Math.round(amount * 0.07).toLocaleString()}</strong> over 12 months.
+      </div>` : ''}
+    `;
+    resultEl.classList.add('show');
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ─── Bias Score ───
+  function updateScore() {
+    const v1 = parseInt(document.querySelector('[oninput*="v1"]').value);
+    const v2 = parseInt(document.querySelector('[oninput*="v2"]').value);
+    const v3 = parseInt(document.querySelector('[oninput*="v3"]').value);
+    const v4 = parseInt(document.querySelector('[oninput*="v4"]').value);
+    const v5 = parseInt(document.querySelector('[oninput*="v5"]').value);
+
+    // Lower is worse for each
+    const checkPenalty  = Math.min(v1 / 20, 1) * 25;
+    const tradePenalty  = Math.min(v2 / 30, 1) * 20;
+    const rebalPenalty  = Math.min(v3 / 24, 1) * 20;
+    const hypePenalty   = Math.min(v4 / 10, 1) * 20;
+    const sellPenalty   = Math.min(v5 / 10, 1) * 15;
+
+    const score = Math.max(5, Math.round(100 - checkPenalty - tradePenalty - rebalPenalty - hypePenalty - sellPenalty));
+
+    const el = document.getElementById('score-num');
+    const gradeEl = document.getElementById('score-grade');
+    const descEl = document.getElementById('score-desc');
+    el.textContent = score;
+
+    if (score >= 80) {
+      el.style.color = 'var(--sage)';
+      gradeEl.style.cssText = 'background:rgba(74,103,65,0.12);color:var(--sage)';
+      gradeEl.textContent = 'Low Bias Risk';
+      descEl.textContent = 'Excellent behavioral discipline. Your decision-making shows strong rational foundations. Keep automating and reviewing on a set schedule.';
+    } else if (score >= 55) {
+      el.style.color = 'var(--gold)';
+      gradeEl.style.cssText = 'background:rgba(200,151,58,0.15);color:var(--gold)';
+      gradeEl.textContent = 'Moderate Risk';
+      descEl.textContent = 'You show some behavioral patterns worth watching. Focus on reducing check frequency and setting rules before entering trades.';
+    } else {
+      el.style.color = 'var(--rust)';
+      gradeEl.style.cssText = 'background:rgba(184,92,56,0.1);color:var(--rust)';
+      gradeEl.textContent = 'High Bias Risk';
+      descEl.textContent = 'Multiple active biases are likely costing you returns. We strongly recommend automating your investments and setting strict pre-commitment rules.';
+    }
+  }
+</script>
+</body>
+</html>
